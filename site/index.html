@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soda — Puro Zero</title>
+<meta name="description" content="Peça de portfólio: hero de uma landing de refrigerante com lata 3D interativa e troca de sabor.">
+<!-- a lata é de marca real: a página não deve aparecer em busca como se fosse dela -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#011411">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fontes/galada.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fontes/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/soda.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.1/dist/model-viewer.min.js"></script>
+<script defer src="js/soda.js"></script>
+</head>
+<body>
+  <aside class="aviso" aria-label="Aviso de portfólio">
+    <p><b>Peça de portfólio</b><span>Esta página é uma demonstração de trabalho, não um site oficial. Não tem ligação com a Guaraná Antarctica nem com a Ambev; a marca e a lata pertencem aos seus donos. Sabores, preços, prêmio e avaliações são fictícios.</span></p>
+  </aside>
+
+  <div class="soda" data-soda>
+    <div class="soda__bolhas" data-soda-bolhas aria-hidden="true"></div>
+
+    <header class="soda__topo">
+      <a class="soda__logo" href="#inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+        <span>Soda</span>
+      </a>
+      <nav class="soda__menu" aria-label="Principal">
+        <a class="soda__menu-item soda__menu-item--ativo" href="#inicio" aria-current="page">Início</a>
+        <a class="soda__menu-item" href="#ingredientes">Ingredientes</a>
+        <a class="soda__menu-item" href="#sabor">Sabor</a>
+        <a class="soda__menu-item" href="#eco">Eco</a>
+        <a class="soda__menu-item" href="#avaliacoes">Avaliações</a>
+      </nav>
+      <a class="soda__contato" href="#contato">Fale com a gente</a>
+    </header>
+
+    <main class="soda__hero" id="inicio" data-soda-palco>
+      <!-- folhas 3D ao fundo (somem no celular) -->
+      <div class="soda__camada soda__camada--folhas" data-soda-camada="folhas" aria-hidden="true">
+        <model-viewer class="soda__folha soda__folha--1" data-soda-folha src="assets/modelos/leaves.glb" environment-image="neutral" exposure="1.0" interaction-prompt="none" camera-orbit="45deg 75deg 105%"></model-viewer>
+        <model-viewer class="soda__folha soda__folha--2" data-soda-folha src="assets/modelos/leaves.glb" environment-image="neutral" exposure="1.0" interaction-prompt="none" camera-orbit="-30deg 60deg 105%"></model-viewer>
+        <model-viewer class="soda__folha soda__folha--3" data-soda-folha src="assets/modelos/leaves.glb" environment-image="neutral" exposure="1.0" interaction-prompt="none" camera-orbit="120deg 85deg 105%"></model-viewer>
+        <model-viewer class="soda__folha soda__folha--4" data-soda-folha src="assets/modelos/leaves.glb" environment-image="neutral" exposure="1.0" interaction-prompt="none" camera-orbit="10deg 45deg 105%"></model-viewer>
+      </div>
+
+      <div class="soda__esquerda">
+        <h1 class="soda__titulo">Puro<br>Zero</h1>
+        <p class="soda__texto">O sabor gelado do zero açúcar. <br>Refresco em cada bolha, numa lata só.</p>
+        <a class="soda__comprar" href="#comprar">Comprar <span aria-hidden="true">+</span></a>
+        <div class="soda__premio">
+          <span class="soda__premio-icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 15l3 3 4-4"/><path d="M7 10l5 5 5-5"/></svg>
+          </span>
+          <span class="soda__premio-texto"><small>Prêmio de design</small>Bebida premium 2025</span>
+        </div>
+      </div>
+
+      <!-- frutas atrás da lata -->
+      <div class="soda__camada" data-soda-camada="fundo" aria-hidden="true">
+        <model-viewer class="soda__fruta soda__fruta--7" data-soda-fruta src="assets/modelos/cherry.glb" environment-image="neutral" exposure="1.0" interaction-prompt="none" camera-orbit="-20deg 110deg 105%"></model-viewer>
+        <model-viewer class="soda__fruta soda__fruta--8" data-soda-fruta src="assets/modelos/cherry.glb" environment-image="neutral" exposure="1.0" interaction-prompt="none" camera-orbit="160deg 45deg 105%"></model-viewer>
+        <model-viewer class="soda__fruta soda__fruta--9" data-soda-fruta src="assets/modelos/cherry.glb" environment-image="neutral" exposure="1.0" interaction-prompt="none" camera-orbit="45deg 20deg 105%"></model-viewer>
+      </div>
+
+      <!-- a lata -->
+      <div class="soda__centro" data-soda-centro>
+        <model-viewer class="soda__lata" data-soda-lata src="assets/modelos/lata.glb" alt="Lata de refrigerante em 3D" camera-controls disable-zoom shadow-intensity="0" environment-image="neutral" exposure="1.5" interaction-prompt="none" camera-orbit="0deg 90deg 380%" field-of-view="30deg"></model-viewer>
+      </div>
+
+      <!-- frutas na frente da lata -->
+      <div class="soda__camada soda__camada--frente" data-soda-camada="frente" aria-hidden="true">
+        <model-viewer class="soda__fruta soda__fruta--1" data-soda-fruta src="assets/modelos/cherry.glb" environment-image="neutral" exposure="1.2" interaction-prompt="none" camera-orbit="45deg 120deg 105%"></model-viewer>
+        <model-viewer class="soda__fruta soda__fruta--2" data-soda-fruta src="assets/modelos/cherry.glb" environment-image="neutral" exposure="1.2" interaction-prompt="none" camera-orbit="-120deg 45deg 105%"></model-viewer>
+        <model-viewer class="soda__fruta soda__fruta--3" data-soda-fruta src="assets/modelos/cherry.glb" environment-image="neutral" exposure="1.2" interaction-prompt="none" camera-orbit="200deg 90deg 105%"></model-viewer>
+        <model-viewer class="soda__fruta soda__fruta--4" data-soda-fruta src="assets/modelos/cherry.glb" environment-image="neutral" exposure="1.2" interaction-prompt="none" camera-orbit="10deg 20deg 105%"></model-viewer>
+        <model-viewer class="soda__fruta soda__fruta--5" data-soda-fruta src="assets/modelos/cherry.glb" environment-image="neutral" exposure="1.2" interaction-prompt="none" camera-orbit="-45deg 160deg 105%"></model-viewer>
+        <model-viewer class="soda__fruta soda__fruta--6" data-soda-fruta src="assets/modelos/cherry.glb" environment-image="neutral" exposure="1.2" interaction-prompt="none" camera-orbit="80deg 75deg 105%"></model-viewer>
+      </div>
+
+      <div class="soda__direita">
+        <div class="soda__sabores">
+          <div class="soda__cards" role="group" aria-label="Sabores">
+            <button class="soda__card soda__card--ativo" type="button" data-soda-sabor="cereja" aria-pressed="true">
+              <img src="assets/img/lata-verde.webp" alt="" width="336" height="336" draggable="false">
+              <span class="soda__card-info"><strong>Clássico Cereja</strong><span>R$ 6,99</span></span>
+            </button>
+            <button class="soda__card" type="button" data-soda-sabor="mirtilo" aria-pressed="false">
+              <img src="assets/img/lata-azul.webp" alt="" width="336" height="336" draggable="false">
+              <span class="soda__card-info"><strong>Zero Mirtilo</strong><span>R$ 6,99</span></span>
+            </button>
+          </div>
+          <div class="soda__setas">
+            <button class="soda__seta" type="button" data-soda-seta="-1" aria-label="Sabor anterior">←</button>
+            <button class="soda__seta" type="button" data-soda-seta="1" aria-label="Próximo sabor">→</button>
+          </div>
+        </div>
+        <h2 class="soda__titulo soda__titulo--lado">Leve<br>de verdade</h2>
+      </div>
+    </main>
+
+    <!-- carrega o mirtilo de antemão (eager: escondido, o lazy nunca carregaria) para a troca não engasgar -->
+    <div hidden>
+      <model-viewer src="assets/modelos/blueberry.glb" loading="eager"></model-viewer>
+    </div>
+  </div>
+</body>
+</html>

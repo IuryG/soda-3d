@@ -1,0 +1,381 @@
+/* Soda — hero de lata 3D com troca de sabor. Lata em model-viewer que segue o mouse, frutas 3D que fogem
+   do cursor e troca de sabor com giro, textura nova e fundo em transição.
+
+   Escala de 80% no desktop: todo tamanho está em rem, e o html vai a 80% a partir de 1024px de janela.
+   Não use zoom na raiz: o model-viewer mede o próprio tamanho, e com zoom o hero de 100svh ocupa só 80%
+   da tela e o canvas da lata pinta 56% de pixels a mais. O que está em vw/vh (a lata, o título) fica
+   como está, porque o zoom do navegador também não muda a proporção desses. */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 100%; -webkit-text-size-adjust: 100%; }
+@media (min-width: 1024px) { html { font-size: 80%; } }
+
+:root {
+  color-scheme: dark;
+  /* as três cores do fundo radial: o script anima entre os sabores. Ficam na raiz para a faixa de aviso
+     e o fundo da página acompanharem a troca */
+  --soda-centro: #0b8a78;
+  --soda-meio: #044e3b;
+  --soda-borda: #011411;
+  --soda-destaque: #fbcfe8;
+  --soda-destaque-texto: #011d17;
+  --soda-vidro: rgb(255 255 255 / 0.05);
+  --soda-vidro-borda: rgb(255 255 255 / 0.1);
+  --soda-suave: rgb(255 255 255 / 0.7);
+  /* abaixo disso o hero para de encolher e a página rola, em vez de sobrepor texto */
+  --soda-min: 36rem;
+}
+
+/* a faixa de aviso e o hero dividem a primeira tela: a faixa na altura do texto, o hero no resto */
+body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(var(--soda-min), 1fr);
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--soda-borda);
+  color: #fff;
+  font-family: Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- faixa de portfólio ---- */
+.aviso {
+  position: relative;
+  z-index: 2;
+  padding: 0.625rem 4%;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  background: var(--soda-borda);
+}
+.aviso p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.25rem 0.875rem;
+  max-width: 90rem;
+  margin: 0 auto;
+  color: var(--soda-suave);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.aviso span { text-wrap: balance; }
+.aviso b {
+  color: var(--soda-destaque);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* ---- componente ---- */
+
+.soda {
+  --soda-escala: 1; /* tamanho das frutas e folhas */
+
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at center, var(--soda-centro) 0%, var(--soda-meio) 50%, var(--soda-borda) 100%);
+}
+
+/* bolhas subindo */
+.soda__bolhas { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.soda__bolha { position: absolute; bottom: -3.125rem; height: auto; pointer-events: none; animation: soda-bolha var(--d) linear forwards; }
+@keyframes soda-bolha {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10%, 90% { opacity: 0.4; }
+  100% { transform: translate(1.875rem, -110vh) rotate(360deg); opacity: 0; }
+}
+
+/* topo */
+.soda__topo {
+  position: absolute;
+  z-index: 1000;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1rem, 2.6vw, 2rem) 4%;
+}
+
+.soda__logo { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: #fff; font-family: Galada, cursive; font-size: 1.25rem; text-decoration: none; }
+.soda__logo svg { width: 2rem; height: 2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.soda__menu {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 100px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.1), inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(1.25rem);
+  -webkit-backdrop-filter: blur(1.25rem);
+}
+
+.soda__menu-item {
+  padding: 0.5rem 1.2rem;
+  border-radius: 100px;
+  color: var(--soda-suave);
+  font: 500 0.85rem Manrope, sans-serif;
+  text-decoration: none;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.soda__menu-item--ativo { background: var(--soda-destaque); color: var(--soda-destaque-texto); }
+
+.soda__contato,
+.soda__comprar {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 100px;
+  background: rgb(0 0 0 / 0.5);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+.soda__contato { min-height: 2.75rem; padding: 0.9rem 2rem; font-size: 0.85rem; }
+
+@media (hover: hover) {
+  .soda__menu-item:hover { background: var(--soda-destaque); color: var(--soda-destaque-texto); }
+  .soda__contato:hover, .soda__comprar:hover { background: rgb(0 0 0 / 0.7); transform: translateY(-0.125rem); }
+}
+
+/* hero: duas colunas de texto nas laterais, lata e frutas em camadas no meio */
+.soda__hero {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  height: 100%;
+  padding: 5rem 4% 0;
+}
+
+.soda__camada { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.soda__camada--folhas { z-index: -1; }
+.soda__camada--frente { z-index: 110; }
+
+.soda__folha,
+.soda__fruta {
+  position: absolute;
+  --progress-bar-color: transparent;
+  outline: none;
+  pointer-events: none;
+}
+
+.soda__folha { width: calc(3.75rem * var(--soda-escala)); height: calc(3.75rem * var(--soda-escala)); filter: drop-shadow(0 0.3125rem 0.9375rem rgb(0 0 0 / 0.2)); }
+.soda__folha--1 { top: 10%; left: 15%; }
+.soda__folha--2 { top: 40%; left: 80%; width: calc(8.75rem * var(--soda-escala)); height: calc(8.75rem * var(--soda-escala)); opacity: 0.4; }
+.soda__folha--3 { top: 70%; left: 75%; width: calc(5rem * var(--soda-escala)); height: calc(5rem * var(--soda-escala)); }
+.soda__folha--4 { top: 85%; left: 20%; width: calc(7.5rem * var(--soda-escala)); height: calc(7.5rem * var(--soda-escala)); opacity: 0.3; }
+
+.soda__fruta { filter: drop-shadow(0 0.625rem 1.25rem rgb(0 0 0 / 0.3)); }
+.soda__fruta--1 { top: 25%; left: 30%; width: calc(13.75rem * var(--soda-escala)); height: calc(13.75rem * var(--soda-escala)); }
+.soda__fruta--2 { top: 60%; left: 42%; width: calc(6.25rem * var(--soda-escala)); height: calc(6.25rem * var(--soda-escala)); }
+.soda__fruta--3 { top: 30%; left: 62%; width: calc(15.625rem * var(--soda-escala)); height: calc(15.625rem * var(--soda-escala)); }
+.soda__fruta--4 { top: 15%; left: 48%; width: calc(8.75rem * var(--soda-escala)); height: calc(8.75rem * var(--soda-escala)); }
+.soda__fruta--5 { top: 75%; left: 20%; width: calc(7.5rem * var(--soda-escala)); height: calc(7.5rem * var(--soda-escala)); }
+.soda__fruta--6 { top: 45%; left: 75%; width: calc(11.25rem * var(--soda-escala)); height: calc(11.25rem * var(--soda-escala)); }
+.soda__fruta--7 { top: 15%; left: 40%; width: calc(5rem * var(--soda-escala)); height: calc(5rem * var(--soda-escala)); opacity: 0.7; }
+.soda__fruta--8 { top: 50%; left: 55%; width: calc(4.375rem * var(--soda-escala)); height: calc(4.375rem * var(--soda-escala)); opacity: 0.6; }
+.soda__fruta--9 { top: 80%; left: 35%; width: calc(4.6875rem * var(--soda-escala)); height: calc(4.6875rem * var(--soda-escala)); opacity: 0.7; }
+
+.soda__centro {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgb(16 185 129 / 0.1) 0%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  animation: soda-surge 1.5s ease-out 0.3s forwards, soda-flutua 6s ease-in-out infinite;
+}
+@keyframes soda-surge { to { opacity: 1; } }
+@keyframes soda-flutua { 50% { transform: translateY(-1.25rem); } }
+
+.soda__lata {
+  width: 80vw;
+  height: 80vh;
+  --progress-bar-color: transparent;
+  --poster-color: transparent;
+  outline: none;
+  transform: rotate(25deg);
+  pointer-events: auto; /* camera-controls: dá para girar a lata arrastando */
+}
+
+.soda__esquerda,
+.soda__direita {
+  position: relative;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 6rem 0;
+}
+
+.soda__esquerda { gap: 2rem; }
+.soda__direita { align-items: flex-end; justify-content: space-between; width: min(28.125rem, 40vw); text-align: right; pointer-events: none; }
+
+.soda__titulo {
+  color: #fff;
+  font-family: Galada, cursive;
+  font-size: clamp(3.4rem, min(10vw, 17vh), 12rem);
+  font-weight: 400;
+  line-height: 0.8;
+  white-space: nowrap;
+}
+.soda__titulo--lado { align-self: flex-end; }
+
+.soda__texto { max-width: 25rem; color: var(--soda-suave); font-size: 1.1rem; line-height: 1.6; }
+
+.soda__comprar { gap: 1.5rem; width: fit-content; padding: 0.4rem 0.4rem 0.4rem 1.5rem; font-weight: 700; }
+.soda__comprar span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  padding-bottom: 0.125rem;
+  border-radius: 50%;
+  background: var(--soda-destaque);
+  color: var(--soda-destaque-texto);
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+
+.soda__premio { display: flex; align-items: center; gap: 1rem; margin-top: auto; }
+.soda__premio-icone { display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border: 1px solid var(--soda-vidro-borda); border-radius: 0.75rem; background: var(--soda-vidro); }
+.soda__premio-icone svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.soda__premio-texto { display: flex; flex-direction: column; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; }
+.soda__premio-texto small { color: var(--soda-suave); font-size: 0.7rem; font-weight: 400; letter-spacing: 0.1em; }
+
+.soda__sabores { display: flex; flex-direction: column; align-items: flex-end; gap: 1.5rem; pointer-events: auto; }
+.soda__cards { display: flex; gap: 1rem; }
+
+.soda__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 8.4375rem;
+  padding: 5rem 1rem 1rem;
+  border: 1px solid var(--soda-vidro-borda);
+  border-radius: 1.75rem;
+  background: var(--soda-vidro);
+  color: #fff;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  backdrop-filter: blur(0.625rem);
+  -webkit-backdrop-filter: blur(0.625rem);
+  transition: background 0.4s, border-color 0.4s;
+}
+.soda__card--ativo { border-color: var(--soda-destaque); }
+.soda__card:not(.soda__card--ativo) img { filter: brightness(0.7) drop-shadow(0 1.25rem 2.1875rem rgb(0 0 0 / 0.5)); }
+
+.soda__card img {
+  display: block;
+  width: 8.75rem;
+  height: auto;
+  margin-top: -8rem;
+  filter: drop-shadow(0 1.25rem 2.1875rem rgb(0 0 0 / 0.5));
+  pointer-events: none;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.4s;
+}
+
+/* no toque o hover gruda depois do tap: o salto da foto fica só para mouse */
+@media (hover: hover) {
+  .soda__card:hover { border-color: rgb(255 255 255 / 0.4); background: rgb(255 255 255 / 0.12); }
+  .soda__card:hover img { transform: translateY(-1.875rem) rotate(-12deg) scale(1.15); }
+}
+
+.soda__card-info { display: flex; flex-direction: column; width: 100%; font-size: 0.7rem; }
+.soda__card-info strong { font-weight: 600; }
+.soda__card-info span { color: var(--soda-suave); }
+
+.soda__setas { display: flex; gap: 1rem; }
+.soda__seta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--soda-vidro-borda);
+  border-radius: 50%;
+  background: var(--soda-vidro);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+@media (hover: hover) {
+  .soda__seta:hover { background: rgb(255 255 255 / 0.1); }
+}
+
+.soda :focus-visible { outline: 2px solid var(--soda-destaque); outline-offset: 3px; }
+
+/* tablet deitado (abaixo de 1024, onde a escala de 80% termina): some o menu, título menor, lata menor */
+@media (max-width: 1023.98px) {
+  :root { --soda-min: 34rem; }
+  .soda { --soda-escala: 0.7; }
+  .soda__menu { display: none; }
+  .soda__lata { width: 100vw; height: 62vh; }
+  .soda__texto { font-size: 1rem; }
+  /* sem mouse para empurrá-las, as frutas da frente parariam em cima do texto e dos cards:
+     daqui para baixo elas passam atrás */
+  .soda__camada--frente { z-index: 60; }
+}
+
+/* celular e tablet em pé: título em cima, lata no meio, sabores embaixo. Em pé, as duas colunas do
+   tablet deixam só uns 70px entre elas, e a lata atravessava o texto e os cards. */
+@media (max-width: 700px), (max-width: 1023.98px) and (orientation: portrait) {
+  .soda__hero { flex-direction: column; justify-content: space-between; padding: 5.5rem 6% 2.5rem; }
+  .soda__esquerda { gap: 1.25rem; padding: 0; }
+  .soda__titulo { font-size: clamp(3rem, 16vw, 7rem); }
+  .soda__texto br, .soda__premio, .soda__titulo--lado { display: none; }
+  .soda__texto { text-shadow: 0 1px 0.75rem rgb(0 0 0 / 0.45); }
+  .soda__direita { align-items: center; width: 100%; padding: 0; text-align: center; }
+  .soda__sabores { align-items: center; gap: 1rem; }
+  .soda__centro { padding-top: 8vh; } /* a lata desce para o vão entre o texto e os cards */
+  .soda__lata { height: 44vh; }
+}
+
+/* celular */
+@media (max-width: 700px) {
+  :root { --soda-min: 34rem; }
+  .aviso { padding: 0.5rem 1rem; }
+  .aviso p { gap: 0.125rem 0.875rem; font-size: 0.6875rem; line-height: 1.45; }
+  .soda { --soda-escala: 0.45; }
+  .soda__contato { padding: 0.7rem 1.2rem; font-size: 0.8rem; }
+  .soda__hero { padding: 4.5rem 6% 1.5rem; }
+  .soda__esquerda { gap: 1rem; }
+  .soda__texto { font-size: 0.9rem; }
+  .soda__comprar { font-size: 0.9rem; }
+  .soda__sabores { gap: 0.8rem; }
+  .soda__card { width: 7rem; padding-top: 3.6rem; gap: 0.8rem; border-radius: 1.375rem; }
+  .soda__card img { width: 6rem; margin-top: -5.5rem; }
+  .soda__lata { height: 40vh; }
+}
+
+/* aparelho de toque pequeno (celular em pé ou deitado, tablet em pé): sem as folhas e com 5 das 9 frutas.
+   Ficam 6 model-viewers em vez de 14. */
+@media (max-width: 700px), (pointer: coarse) and (max-width: 1023.98px) {
+  .soda__camada--folhas,
+  .soda__fruta--2,
+  .soda__fruta--4,
+  .soda__fruta--7,
+  .soda__fruta--9 { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soda__centro { opacity: 1; animation: none; }
+  .soda__bolhas { display: none; }
+  .soda__card img { transition: none; }
+}

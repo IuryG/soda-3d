@@ -1,0 +1,3 @@
+# o link da Vercel cria estes dois; não vão para o site
+.env*
+.gitignore
